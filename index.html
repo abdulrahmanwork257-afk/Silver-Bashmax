@@ -2,7 +2,7 @@
 <html lang="en" id="html-root">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, viewport-fit=cover">
 <title>Suly / Buzan Ledger</title>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
@@ -19,16 +19,17 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Arabic:wght@400;600;700&display=swap" rel="stylesheet">
 
-<!-- Firebase (compat SDK — plain <script> tags, no build step) -->
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<!-- Firebase (compat SDK — plain <script> tags, no build step).
+     integrity="…" = the browser refuses the file if the CDN ever serves anything different from this exact version. -->
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" integrity="sha384-AQ3POAMqIhwS81FrUH95ekxqBZHeP5tG2JfEL3+7GuTtfRLWnrRh32UxwzM+//A9" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" integrity="sha384-TnlRYaR4JYz/lpaGuaiU61PjNberSA4vjLjtF+oRC/IkohkJqnWxw5EmDSOt1vA1" crossorigin="anonymous"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" integrity="sha384-qn4Jh88HhJA8dplNQyGjOh9OGI4izVhrfj/qIFgaKcdgOE06pXqIKGlsCILZcLAC" crossorigin="anonymous"></script>
 
 <!-- Export libraries -->
-<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" integrity="sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" integrity="sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk" crossorigin="anonymous"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" integrity="sha384-ZZ1pncU3bQe8y31yfZdMFdSpttDoPmOZg2wguVK9almUodir1PghgT0eY7Mrty8H" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.js" integrity="sha384-dug+JxfBvklEQdJ4AYuBBAIScUz0bVN73xpy273gcAwHjb3qI0fXmuYNaNfdyYJG" crossorigin="anonymous"></script>
 
 <style>
   :root{
@@ -301,8 +302,6 @@
     .tv-box{height:calc(100vh - 128px);}
     .lang-switch{margin:0;flex-shrink:0;width:auto;}
     #tab-list{display:none;}
-    #add-employee-link{order:1;flex-shrink:0;}
-    #add-employee-link button{width:auto;margin:0;}
     .sidebar .signout{margin:0;white-space:nowrap;flex-shrink:0;order:2;}
     #tab-select{
       display:block;order:3;flex-basis:100%;width:100%;margin:0;
@@ -353,9 +352,46 @@
   @media (max-width: 520px){
     .login-card{padding:24px;}
   }
+
+  /* ==== Reliability & device-fit additions ==== */
+  button:disabled{opacity:.6;cursor:default;}
+  button:disabled:active{transform:none;}
+  /* while a remembered login is being checked, the sign-in form stays hidden (no flash of the form) */
+  body.booting #login-form, body.booting #setup-form, body.booting #login-error, body.booting .login-card > p{visibility:hidden;}
+  /* upload / offline line under the page title */
+  .sync-status{display:inline-block;margin:-12px 0 16px;padding:5px 12px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gold-ghost);color:var(--gold-text);}
+  .pend{font-size:11px;margin-inline-start:4px;cursor:help;}
+  /* admin buttons in the menu */
+  #add-employee-link button{width:100%;margin-bottom:6px;}
+  #add-employee-link button.gap{margin-bottom:10px;}
+  /* pop-up windows scroll instead of being cut off on short screens (phone turned sideways) */
+  #add-kg-modal > .glass, #add-employee-modal > .glass, .dp-card{max-height:calc(100vh - 40px);max-height:calc(100dvh - 40px);overflow-y:auto;-webkit-overflow-scrolling:touch;}
+  #login-screen{min-height:100dvh;}
+  .tv-box{height:calc(100dvh - 150px);}
+  @media (min-width: 881px){
+    /* short laptop windows: the whole menu scrolls, so the employee list is never squeezed to nothing */
+    .sidebar{overflow-y:auto;overscroll-behavior:contain;}
+    #tab-list{flex:1 0 auto;overflow:visible;}
+  }
+  @media (max-width: 880px){
+    /* phones: the 4 admin buttons sit in a 2×2 grid inside the menu card instead of overflowing the screen */
+    #add-employee-link{order:1;flex:1 1 100%;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+    #add-employee-link button, #add-employee-link button.gap{width:100%;margin:0;min-width:0;white-space:normal;}
+    .sync-status{margin:-6px 0 10px;font-size:11px;}
+    .tv-box{height:calc(100dvh - 128px);}
+  }
+  /* iPhone notch / home bar (only takes effect on devices that have them) */
+  @supports (padding: env(safe-area-inset-top)){
+    body{padding-left:env(safe-area-inset-left);padding-right:env(safe-area-inset-right);}
+    #app{padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);}
+    #login-screen{padding-top:calc(24px + env(safe-area-inset-top));padding-bottom:calc(24px + env(safe-area-inset-bottom));}
+    .page-head{padding-top:calc(10px + env(safe-area-inset-top));}
+    .page-body{padding-bottom:calc(16px + env(safe-area-inset-bottom));}
+    @media (max-width: 880px){ .page-head{padding-top:calc(8px + env(safe-area-inset-top));} .page-body{padding-bottom:calc(10px + env(safe-area-inset-bottom));} }
+  }
 </style>
 </head>
-<body>
+<body class="booting">
 
 <!-- ============ LOGIN ============ -->
 <div id="login-screen">
@@ -370,7 +406,7 @@
       <input id="lu" type="text" autocomplete="username">
       <label for="lp" data-i18n="password">Password</label>
       <input id="lp" type="password" autocomplete="current-password">
-      <button onclick="doLogin()" style="width:100%;" data-i18n="signIn">Sign in</button>
+      <button id="login-btn" onclick="doLogin(this)" style="width:100%;" data-i18n="signIn">Sign in</button>
       <div style="text-align:center;margin-top:16px;">
         <button class="link-btn" id="show-setup-link" style="display:none;" onclick="toggleSetup(true)" data-i18n="firstTimeLink">First time? Create the admin account</button>
       </div>
@@ -383,7 +419,7 @@
       <label for="sp" data-i18n="password">Password</label>
       <input id="sp" type="password" autocomplete="new-password">
       <div class="hint" data-i18n="setupHint">This creates the one and only admin account — do this once.</div>
-      <button onclick="createFirstAdmin()" style="width:100%;" data-i18n="createAdmin">Create admin account</button>
+      <button onclick="createFirstAdmin(this)" style="width:100%;" data-i18n="createAdmin">Create admin account</button>
       <div style="text-align:center;margin-top:16px;">
         <button class="link-btn" onclick="toggleSetup(false)" data-i18n="backToLogin">Back to sign in</button>
       </div>
@@ -405,13 +441,14 @@
     </div>
     <div id="tab-list"></div>
     <select id="tab-select" onchange="switchTab(this.value)"></select>
-    <div id="add-employee-link" style="display:none;"><button class="ghost" style="width:100%;margin-bottom:6px;" onclick="openAddEmployee()" data-i18n="addEmployee">+ Add employee</button><button class="ghost" style="width:100%;margin-bottom:10px;" onclick="openUsers()" data-i18n="manageUsers">Manage users</button><button class="ghost" style="width:100%;margin-bottom:6px;" id="backup-btn" onclick="runBackup()" data-i18n="backupBtn">Backup everything</button><button class="ghost" style="width:100%;margin-bottom:10px;color:var(--red,#c0392b);" onclick="openReset()" data-i18n="resetBtn">Reset accounts</button></div>
+    <div id="add-employee-link" style="display:none;"><button class="ghost" onclick="openAddEmployee()" data-i18n="addEmployee">+ Add employee</button><button class="ghost gap" onclick="openUsers()" data-i18n="manageUsers">Manage users</button><button class="ghost" id="backup-btn" onclick="runBackup()" data-i18n="backupBtn">Backup everything</button><button class="ghost gap" style="color:var(--red,#c0392b);" onclick="openReset()" data-i18n="resetBtn">Reset accounts</button></div>
     <div class="signout" onclick="signOut()" data-i18n="signOut">Sign out</div>
   </div>
 
   <div class="main">
     <h2 id="viewing-title">Log</h2>
     <div class="subhead" id="viewing-sub"></div>
+    <div id="sync-status" class="sync-status" style="display:none;" role="status" aria-live="polite"></div>
 
     <div class="range-row">
       <button class="chip" data-range="today" onclick="setRange('today')" data-i18n="today">Today</button>
@@ -496,7 +533,7 @@
         <div data-i18n="total">Total<span class="num" id="c-total">$0.00</span></div>
         <div data-i18n="plKg">P/L × KG<span class="num" id="c-plkg">$0.00</span></div>
       </div>
-      <button onclick="submitRecord()" data-i18n="saveTransaction">Save transaction</button>
+      <button onclick="submitRecord(this)" data-i18n="saveTransaction">Save transaction</button>
       <button class="secondary" id="cancel-edit" style="display:none;margin-inline-start:8px;" onclick="resetForm()" data-i18n="cancelEdit">Cancel edit</button>
       </div>
       <div id="mt5-form" style="display:none;">
@@ -514,7 +551,7 @@
           <div data-i18n="mt5Diff">Difference / oz<span class="num" id="m-diff">$0.000</span></div>
           <div data-i18n="mt5Profit">Profit / loss<span class="num" id="m-profit"><span class="margin-pill">$0.00</span></span></div>
         </div>
-        <button onclick="submitMt5()" data-i18n="mt5Save">Save MT5 trade</button>
+        <button onclick="submitMt5(this)" data-i18n="mt5Save">Save MT5 trade</button>
         <button class="secondary" id="mt5-cancel" style="display:none;margin-inline-start:8px;" onclick="resetMt5()" data-i18n="cancelEdit">Cancel edit</button>
       </div>
     </div>
@@ -550,7 +587,7 @@
             <div class="full"><label data-i18n="notes">Notes</label><input type="text" id="pvn-notes"></div>
           </div>
           <div class="pv-form-actions">
-            <button onclick="submitPvNote()" data-i18n="save">Save</button>
+            <button onclick="submitPvNote(this)" data-i18n="save">Save</button>
             <button class="secondary" id="pvn-cancel" style="display:none;" onclick="resetPvNote()" data-i18n="cancelEdit">Cancel edit</button>
           </div>
         </div>
@@ -579,7 +616,7 @@
           </div>
           <div class="pv-live num" id="pvs-live"></div>
           <div class="pv-form-actions">
-            <button onclick="submitPvSwap()" data-i18n="save">Save</button>
+            <button onclick="submitPvSwap(this)" data-i18n="save">Save</button>
             <button class="secondary" id="pvs-cancel" style="display:none;" onclick="resetPvSwap()" data-i18n="cancelEdit">Cancel edit</button>
           </div>
         </div>
@@ -610,7 +647,7 @@
             <div data-i18n="total">Total<span class="num" id="pvb-c-total">$0.00</span></div>
           </div>
           <div class="pv-form-actions">
-            <button onclick="submitPvBuzan()" data-i18n="save">Save</button>
+            <button onclick="submitPvBuzan(this)" data-i18n="save">Save</button>
             <button class="secondary" id="pvb-cancel" style="display:none;" onclick="resetPvBuzan()" data-i18n="cancelEdit">Cancel edit</button>
           </div>
         </div>
@@ -758,7 +795,7 @@
     <label data-i18n="kg">KG</label><input id="kg-amount" type="number" step="any">
     <label data-i18n="notes">Notes</label><input id="kg-notes" type="text">
     <div id="kg-error" class="error" style="display:none;"></div>
-    <button onclick="submitKgGrant()" data-i18n="save">Save</button>
+    <button onclick="submitKgGrant(this)" data-i18n="save">Save</button>
     <button class="secondary" style="margin-inline-start:8px;" onclick="closeAddKg()" data-i18n="cancel">Cancel</button>
   </div>
 </div>
@@ -807,11 +844,23 @@
       <option value="hr" data-i18n="roleHr">HR (view &amp; download everything, no editing)</option>
     </select>
     <div id="ne-error" class="error" style="display:none;"></div>
-    <button onclick="submitNewEmployee()" data-i18n="save">Save</button>
+    <button onclick="submitNewEmployee(this)" data-i18n="save">Save</button>
     <button class="secondary" style="margin-inline-start:8px;" onclick="closeAddEmployee()" data-i18n="cancel">Cancel</button>
   </div>
 </div>
 
+<script>
+/* If the Firebase files did not load (no internet, or a CDN served a changed file and the integrity check refused it),
+   say so clearly instead of showing a sign-in form that cannot work. */
+if(typeof firebase === 'undefined'){
+  document.body.classList.remove('booting');
+  var __ck = false; try{ __ck = localStorage.getItem('sbl_lang') === 'ckb'; }catch(_){}
+  var __el = document.getElementById('login-error');
+  __el.textContent = __ck ? 'ئەپەکە بار نەبوو. پەیوەندی ئینتەرنێت بپشکنە و لاپەڕەکە نوێ بکەرەوە.' : 'The app could not load. Check the internet connection and reload the page.';
+  __el.style.display = 'block';
+  document.getElementById('login-form').style.display = 'none';
+}
+</script>
 <script>
 /* ====================================================================
    FIREBASE CONFIG — paste your project's config object here.
@@ -830,6 +879,63 @@ const AUTH_EMAIL_DOMAIN = 'ledger.local'; // usernames become username@ledger.lo
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
 const db = firebase.firestore();
+
+/* ---- Offline copy ----
+   Firestore keeps a copy of the data this device has seen (in the browser's IndexedDB). The app then opens even without
+   internet, and a save made offline stays safely on the device and uploads by itself when the connection returns.
+   Signing out wipes the copy (see leaveApp), so a shared computer never keeps someone else's ledger.
+   The copy must be switched on before anything else touches Firestore, so every first use waits for dbReady. */
+let persistenceOn = false;
+const dbReady = (async () => {
+  let wipe = false;
+  try{ wipe = localStorage.getItem('sbl_wipe') === '1'; }catch(_){}
+  if(wipe){   // a previous sign-out could not finish the wipe (for example another tab was still open) — finish it now
+    try{ await db.clearPersistence(); localStorage.removeItem('sbl_wipe'); }catch(e){ console.warn('Offline copy wipe postponed:', e && e.code); }
+  }
+  try{ await db.enablePersistence({ synchronizeTabs: true }); persistenceOn = true; }
+  catch(e){ console.warn('Offline copy not available on this browser:', e && e.code); }
+})();
+
+/* ---- Safe saving ----
+   withBusy: locks the button while a save runs, so a second tap can never save the same thing twice.
+   commitWrite: resolves 'server' once the server confirmed the save, or 'local' when the offline copy already holds it
+   safely and it will upload by itself. If the server refuses it later, a message always says so. */
+let pendingWrites = 0;
+function commitWrite(p){
+  pendingWrites++; updateSyncStatus();
+  p.then(() => {}, () => {}).then(() => { pendingWrites = Math.max(0, pendingWrites - 1); updateSyncStatus(); });
+  return new Promise((resolve, reject) => {
+    let settled = false;
+    p.then(() => { if(!settled){ settled = true; resolve('server'); } },
+           err => { if(!settled){ settled = true; reject(err); } else { alert(t('lateSaveFailed') + ' (' + ((err && err.message) || err) + ')'); } });
+    if(persistenceOn) setTimeout(() => { if(!settled){ settled = true; resolve('local'); } }, 3000);
+  });
+}
+async function withBusy(btn, fn, busyText){
+  if(btn && btn.disabled) return;
+  const label = btn ? btn.innerHTML : '';
+  if(btn){ btn.disabled = true; btn.textContent = busyText || t('saving'); }
+  try{ return await fn(); }
+  finally{ if(btn){ btn.disabled = false; btn.innerHTML = label; } }
+}
+function isPos(n){ return typeof n === 'number' && isFinite(n) && n > 0; }
+function isRealTab(tab){ return !!tab && tab !== 'ALL' && tab !== 'PRIVATE'; }
+function recOwner(id){ const r = allRecords.find(x => x.id === id); return r ? r.tabName : null; }
+const editOwner = { ledger: null, mt5: null, kg: null };   // the person a record being edited belongs to
+
+/* ---- Upload status line (under the page title) ---- */
+const syncState = { recordsPending: false, privatePending: false };
+function updateSyncStatus(){
+  const el = document.getElementById('sync-status'); if(!el) return;
+  const pending = pendingWrites > 0 || syncState.recordsPending || syncState.privatePending;
+  let msg = '';
+  if(pending) msg = '⏳ ' + (persistenceOn ? t('pendingSync') : t('keepOpen'));
+  else if(!navigator.onLine) msg = '⚠ ' + t('offlineNow');
+  el.textContent = msg; el.style.display = msg ? '' : 'none';
+}
+window.addEventListener('online', updateSyncStatus);
+window.addEventListener('offline', updateSyncStatus);
+function pendMark(r){ return r && r._pending ? ' <span class="pend" title="'+esc(t('notUploaded'))+'">⏳</span>' : ''; }
 
 function toEmail(username){ return String(username).trim().toLowerCase().replace(/\s+/g,'') + '@' + AUTH_EMAIL_DOMAIN; }
 
@@ -957,7 +1063,14 @@ const I18N = {
     pvRatePer: 'per 1 KG given',
     addKgAllowance: '+ Add KG allowance', grantType: 'Silver type', grantSuly: 'Suly', grantBuzan: 'Buzan',
     addEmployee: '+ Add employee', save: 'Save', cancel: 'Cancel', fillAllFields: 'Fill in all fields.',
-    downloadXlsx: '⬇ Download XLSX', downloadPdf: '⬇ Download PDF', setupAlreadyDone: 'An admin account already exists — sign in instead.'
+    downloadXlsx: '⬇ Download XLSX', downloadPdf: '⬇ Download PDF', setupAlreadyDone: 'An admin account already exists — sign in instead.',
+    saving: 'Saving…', signingIn: 'Signing in…', mustBePositive: 'Numbers must be more than 0.',
+    pendingSync: 'Saved on this device — waiting for internet to upload.', keepOpen: 'Waiting for internet — keep the app open until it uploads.',
+    offlineNow: 'No internet — showing the copy saved on this device.', notUploaded: 'Not uploaded yet',
+    unsyncedSignOut: 'Some saves have not uploaded yet (no internet). If you sign out now they will be lost. Sign out anyway?',
+    lateSaveFailed: 'The server refused a save — it was NOT kept.', tooManyTries: 'Too many attempts. Wait a few minutes and try again.',
+    nameTaken: 'This name is already used by another account. Choose a different name.',
+    libFail: 'A needed file could not load. Check the internet connection and reload the page.'
   },
   ckb: {
     brand: 'تۆمارنامەی سلێمانی / بوزان', loginSub: 'بچۆ ژوورەوە بۆ تۆمارکردن و پێداچوونەوەی مامەڵەکان.',
@@ -1038,10 +1151,18 @@ const I18N = {
     pvRatePer: 'بۆ هەر ١ کیلۆی دراو',
     addKgAllowance: '+ زیادکردنی بڕی کیلۆ', grantType: 'جۆری زیو', grantSuly: 'سلێمانی', grantBuzan: 'بوزان',
     addEmployee: '+ زیادکردنی کارمەند', save: 'پاشەکەوتکردن', cancel: 'هەڵوەشاندنەوە', fillAllFields: 'هەموو خانەکان پڕبکەرەوە.',
-    downloadXlsx: '⬇ داگرتنی XLSX', downloadPdf: '⬇ داگرتنی PDF', setupAlreadyDone: 'هەژماری بەڕێوەبەر پێشتر دروستکراوە — بچۆ ژوورەوە.'
+    downloadXlsx: '⬇ داگرتنی XLSX', downloadPdf: '⬇ داگرتنی PDF', setupAlreadyDone: 'هەژماری بەڕێوەبەر پێشتر دروستکراوە — بچۆ ژوورەوە.',
+    saving: 'پاشەکەوت دەکرێت…', signingIn: 'چوونەژوورەوە…', mustBePositive: 'ژمارەکان دەبێت لە ٠ زیاتر بن.',
+    pendingSync: 'لەسەر ئەم ئامێرە پاشەکەوت کراوە — چاوەڕێی ئینتەرنێتە بۆ بارکردن.', keepOpen: 'چاوەڕێی ئینتەرنێت — ئەپەکە دامەخە هەتا بار دەبێت.',
+    offlineNow: 'ئینتەرنێت نییە — ئەو کۆپییە پیشان دەدرێت کە لەسەر ئەم ئامێرەیە.', notUploaded: 'هێشتا بار نەکراوە',
+    unsyncedSignOut: 'هەندێک پاشەکەوتکردن هێشتا بار نەکراون (ئینتەرنێت نییە). ئەگەر ئێستا بچیتە دەرەوە لەدەست دەچن. هەر دەچیتە دەرەوە؟',
+    lateSaveFailed: 'ڕاژەکار پاشەکەوتکردنێکی ڕەتکردەوە — پاشەکەوت نەکرا.', tooManyTries: 'هەوڵی زۆر درا. چەند خولەکێک چاوەڕێ بکە و دووبارە هەوڵبدەرەوە.',
+    nameTaken: 'ئەم ناوە پێشتر بۆ هەژمارێکی تر بەکارهاتووە. ناوێکی جیاواز هەڵبژێرە.',
+    libFail: 'فایلێکی پێویست بار نەبوو. پەیوەندی ئینتەرنێت بپشکنە و لاپەڕەکە نوێ بکەرەوە.'
   }
 };
-let LANG = localStorage.getItem('sbl_lang') || 'en';
+let LANG = 'en';
+try{ LANG = localStorage.getItem('sbl_lang') || 'en'; }catch(_){}   // storage can be blocked (private mode) — never stop the app for it
 function t(key){ return (I18N[LANG] && I18N[LANG][key]) || I18N.en[key] || key; }
 
 function applyStaticTranslations(){
@@ -1056,9 +1177,10 @@ function applyStaticTranslations(){
   });
 }
 function setLang(lang){
-  LANG = lang; localStorage.setItem('sbl_lang', lang);
+  LANG = lang; try{ localStorage.setItem('sbl_lang', lang); }catch(_){}
   applyStaticTranslations();
   buildThemeSwitches();
+  updateSyncStatus();
   if(session){
     document.getElementById('viewing-sub').textContent = subText();
     document.getElementById('viewing-title').textContent = viewTitle();
@@ -1078,33 +1200,93 @@ let employees = [];
 let currentRecords = [];
 let unsubscribe = null;
 
-/* ====== AUTH ====== */
-async function doLogin(){
+/* ====== AUTH ======
+   One way in: whoever signs in (the Sign in button, or a login remembered when the app opens), startSession() loads
+   that person's account once and opens the app. It can never run twice for the same person. */
+let sessionStart = null, creatingAdmin = false, signingOut = false;
+function startSession(user){
+  if(session && session.uid === user.uid) return Promise.resolve(true);
+  if(sessionStart && sessionStart.uid === user.uid) return sessionStart.promise;
+  const p = (async () => {
+    await dbReady;
+    const doc = await db.collection('employees').doc(user.uid).get();
+    if(!doc.exists) return false;
+    if(session && session.uid === user.uid) return true;
+    const d = doc.data();
+    session = { uid: user.uid, fullName: d.fullName, role: d.role, tabName: d.tabName };
+    await enterApp();
+    return true;
+  })();
+  sessionStart = { uid: user.uid, promise: p };
+  const done = () => { if(sessionStart && sessionStart.promise === p) sessionStart = null; };
+  p.then(done, done);
+  return p;
+}
+function showLoginError(msg){ const el = document.getElementById('login-error'); el.textContent = msg || ''; el.style.display = msg ? 'block' : 'none'; }
+function loginErrorText(e){   // tell "no internet" apart from "wrong password"
+  const c = (e && e.code) || '';
+  if(c === 'auth/network-request-failed' || c === 'unavailable' || c === 'deadline-exceeded') return t('couldNotReach');
+  if(c === 'auth/too-many-requests') return t('tooManyTries');
+  return t('invalidLogin');
+}
+
+async function doLogin(btn){
   const username = document.getElementById('lu').value.trim();
   const password = document.getElementById('lp').value;
-  const errEl = document.getElementById('login-error');
-  errEl.style.display = 'none';
-  if(!username || !password){ errEl.textContent = t('enterCreds'); errEl.style.display='block'; return; }
+  showLoginError('');
+  if(!username || !password){ showLoginError(t('enterCreds')); return; }
+  await withBusy(btn || document.getElementById('login-btn'), async () => {
+    try{
+      await dbReady;
+      const cred = await auth.signInWithEmailAndPassword(toEmail(username), password);
+      const ok = await startSession(cred.user);
+      if(!ok){ showLoginError(t('invalidLogin')); await auth.signOut(); }
+    }catch(e){
+      console.error(e);
+      showLoginError(loginErrorText(e));
+    }
+  }, t('signingIn'));
+}
+
+async function signOut(){
+  if(signingOut) return;
+  signingOut = true;
+  const so = document.querySelector('.sidebar .signout'), label = so ? so.textContent : '';
+  if(so) so.textContent = '…';
   try{
-    const cred = await auth.signInWithEmailAndPassword(toEmail(username), password);
-    const doc = await db.collection('employees').doc(cred.user.uid).get();
-    if(!doc.exists){ errEl.textContent = t('invalidLogin'); errEl.style.display='block'; await auth.signOut(); return; }
-    const d = doc.data();
-    session = { uid: cred.user.uid, fullName: d.fullName, role: d.role, tabName: d.tabName };
-    enterApp();
-  }catch(e){
-    errEl.textContent = t('invalidLogin'); errEl.style.display = 'block';
+    // Never lose something saved without internet: give uploads a moment, and warn if some are still waiting.
+    const synced = await Promise.race([
+      db.waitForPendingWrites().then(() => true, () => false),
+      new Promise(r => setTimeout(() => r(false), 4000))
+    ]);
+    if(!synced && !confirm(t('unsyncedSignOut'))) return;
+    try{ await auth.signOut(); }catch(_){}
+    await leaveApp();
+  }finally{
+    signingOut = false;
+    if(so) so.textContent = label;
   }
 }
 
-function signOut(){
+// Clears everything of the person who was signed in. With the offline copy on, the copy on this device is wiped too
+// and the page restarts clean.
+async function leaveApp(){
   if(unsubscribe){ unsubscribe(); unsubscribe = null; }
   if(privateUnsub){ privateUnsub(); privateUnsub = null; }
-  if(location.hash) location.hash = '';
+  if(location.hash) history.replaceState(null, '', location.pathname + location.search);
   calcSel = new Set(); calcList = [];
-  subscribedTab = null; allRecords = []; currentRecords = []; privateRecords = []; employees = [];
-  auth.signOut();
+  subscribedTab = null; allRecords = []; currentRecords = []; privateRecords = []; privateCurrent = []; employees = [];
   session = null;
+  try{ resetForm(); clearMt5Form(); closeAddKg(); }catch(_){}
+  document.getElementById('lp').value = '';
+  if(persistenceOn){
+    try{ localStorage.setItem('sbl_wipe', '1'); }catch(_){}
+    try{ await db.terminate(); await db.clearPersistence(); localStorage.removeItem('sbl_wipe'); }
+    catch(e){ console.warn('Offline copy wipe postponed:', e && e.code); }   // finished on the next start (see dbReady)
+    location.reload();
+    return;
+  }
+  syncPage();
   document.getElementById('app').classList.remove('active');
   document.getElementById('login-screen').style.display = 'flex';
 }
@@ -1116,54 +1298,73 @@ function toggleSetup(show){
 
 async function checkFirstRunSetup(){
   try{
+    await dbReady;
     const setupDoc = await db.collection('meta').doc('setup').get();
-    document.getElementById('show-setup-link').style.display = setupDoc.exists ? 'none' : 'inline';
+    // a copy from this device (no internet) can't prove the setup is missing, so the link stays hidden then
+    document.getElementById('show-setup-link').style.display = (setupDoc.exists || setupDoc.metadata.fromCache) ? 'none' : 'inline';
   }catch(e){ /* ignore — if rules aren't deployed yet this just stays hidden */ }
 }
 
-async function createFirstAdmin(){
+async function createFirstAdmin(btn){
   const username = document.getElementById('su').value.trim();
   const fullName = document.getElementById('sn').value.trim();
   const password = document.getElementById('sp').value;
-  const errEl = document.getElementById('login-error');
-  errEl.style.display = 'none';
-  if(!username || !fullName || !password){ errEl.textContent = t('fillAllFields'); errEl.style.display='block'; return; }
-  try{
-    const setupDoc = await db.collection('meta').doc('setup').get();
-    if(setupDoc.exists){ errEl.textContent = t('setupAlreadyDone'); errEl.style.display='block'; return; }
-    const cred = await auth.createUserWithEmailAndPassword(toEmail(username), password);
-    await db.collection('employees').doc(cred.user.uid).set({ username, fullName, role: 'admin', tabName: 'Admin' });
-    await db.collection('meta').doc('setup').set({ adminCreated: true });
-    session = { uid: cred.user.uid, fullName, role: 'admin', tabName: 'Admin' };
-    enterApp();
-  }catch(e){
-    errEl.textContent = String(e.message || e); errEl.style.display = 'block';
-  }
+  showLoginError('');
+  if(!username || !fullName || !password){ showLoginError(t('fillAllFields')); return; }
+  await withBusy(btn, async () => {
+    creatingAdmin = true;   // stops the sign-in watcher from acting before the admin account below exists
+    try{
+      await dbReady;
+      const setupDoc = await db.collection('meta').doc('setup').get({ source: 'server' });
+      if(setupDoc.exists){ showLoginError(t('setupAlreadyDone')); return; }
+      const cred = await auth.createUserWithEmailAndPassword(toEmail(username), password);
+      await db.collection('employees').doc(cred.user.uid).set({ username, fullName, role: 'admin', tabName: 'Admin' });
+      await db.collection('meta').doc('setup').set({ adminCreated: true });
+      creatingAdmin = false;
+      await startSession(cred.user);
+    }catch(e){
+      showLoginError(String(e.message || e));
+    }finally{ creatingAdmin = false; }
+  });
 }
 
 /* ---- Secondary app instance so adding an employee doesn't sign the admin out ---- */
-async function submitNewEmployee(){
+async function submitNewEmployee(btn){
   const username = document.getElementById('ne-username').value.trim();
   const fullName = document.getElementById('ne-fullname').value.trim();
   const password = document.getElementById('ne-password').value;
+  const role = document.getElementById('ne-role').value;
   const errEl = document.getElementById('ne-error');
   errEl.style.display = 'none';
   if(!username || !fullName || !password){ errEl.textContent = t('fillAllFields'); errEl.style.display='block'; return; }
+  const tabName = role === 'hr' ? 'HR-' + username.toLowerCase().replace(/\s+/g,'') : fullName;   // unique tab per HR account
 
-  const secondary = firebase.initializeApp(firebaseConfig, 'secondary-' + Date.now());
-  try{
-    const cred = await secondary.auth().createUserWithEmailAndPassword(toEmail(username), password);
-    const role = document.getElementById('ne-role').value;
-    await db.collection('employees').doc(cred.user.uid).set({ username, fullName, role, tabName: role === 'hr' ? 'HR-' + username.toLowerCase().replace(/\s+/g,'') : fullName });   // unique tab per HR account
-    await secondary.auth().signOut();
-    await secondary.delete();
-    closeAddEmployee();
-    employees = [];
-    await buildSidebar();
-  }catch(e){
-    errEl.textContent = String(e.message || e); errEl.style.display = 'block';
-    try{ await secondary.delete(); }catch(_){}
-  }
+  await withBusy(btn, async () => {
+    let secondary = null;
+    try{
+      // Records are grouped by this tab name, and the database rules let an account read its own tab.
+      // So a second account with the same name would see the first one's records: a name already in use
+      // (or one the app uses itself) is refused. Checked against the server, not the device copy.
+      const snap = await db.collection('employees').get({ source: 'server' });
+      employees = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+      const key = s => String(s == null ? '' : s).trim().toLowerCase();
+      const taken = ['all', 'private', 'admin'].indexOf(key(tabName)) !== -1 ||
+        employees.some(e => key(e.tabName) === key(tabName) || key(e.fullName) === key(fullName) || key(e.tabName) === key(fullName));
+      if(taken){ errEl.textContent = t('nameTaken'); errEl.style.display = 'block'; return; }
+
+      secondary = firebase.initializeApp(firebaseConfig, 'secondary-' + Date.now());
+      const cred = await secondary.auth().createUserWithEmailAndPassword(toEmail(username), password);
+      await db.collection('employees').doc(cred.user.uid).set({ username, fullName, role, tabName });
+      await secondary.auth().signOut();
+      closeAddEmployee();
+      employees = [];
+      await buildSidebar();
+    }catch(e){
+      errEl.textContent = String(e.message || e); errEl.style.display = 'block';
+    }finally{
+      if(secondary){ try{ await secondary.delete(); }catch(_){} }
+    }
+  });
 }
 /* ---- KG allowance (grant) — admin gives an employee free stock to trade, no price involved ---- */
 function openAddKg(){
@@ -1176,10 +1377,11 @@ function openAddKg(){
   document.getElementById('kg-error').style.display = 'none';
   document.getElementById('add-kg-modal').style.display = 'flex';
 }
-function closeAddKg(){ document.getElementById('add-kg-modal').style.display = 'none'; }
+function closeAddKg(){ document.getElementById('add-kg-modal').style.display = 'none'; document.getElementById('kg-edit-id').value = ''; editOwner.kg = null; }
 
 function editKgGrant(r){
   document.getElementById('kg-edit-id').value = r.id;
+  editOwner.kg = r.tabName;
   document.getElementById('kg-modal-title').textContent = t('editTransaction');
   document.getElementById('kg-date').value = r.date;
   document.getElementById('kg-type').value = r.type;
@@ -1189,7 +1391,7 @@ function editKgGrant(r){
   document.getElementById('add-kg-modal').style.display = 'flex';
 }
 
-async function submitKgGrant(){
+async function submitKgGrant(btn){
   const id = document.getElementById('kg-edit-id').value;
   const date = document.getElementById('kg-date').value;
   const type = document.getElementById('kg-type').value;
@@ -1197,17 +1399,21 @@ async function submitKgGrant(){
   const notes = document.getElementById('kg-notes').value;
   const errEl = document.getElementById('kg-error');
   errEl.style.display = 'none';
-  if(!date || !kg){ errEl.textContent = t('fillRequired'); errEl.style.display='block'; return; }
+  if(!date || !isFinite(kg) || kg === 0){ errEl.textContent = t('fillRequired'); errEl.style.display='block'; return; }   // a negative allowance stays allowed (corrections)
+  const owner = id ? (editOwner.kg || recOwner(id)) : viewingTab;   // an edited allowance stays with its own person
+  if(!isRealTab(owner)){ errEl.textContent = t('couldNotSave'); errEl.style.display = 'block'; return; }
   const data = {
-    tabName: viewingTab, date, type, kg, customer: '', rate: 0, negotiatedPrice: 0,
+    tabName: owner, date, type, kg, customer: '', rate: 0, negotiatedPrice: 0,
     ounce: 0, marketPrice: 0, margin: 0, total: 0, notes, enteredBy: session.fullName,
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   };
-  try{
-    if(id) await db.collection('records').doc(id).set(data, { merge: true });
-    else await db.collection('records').add(data);
-    closeAddKg();
-  }catch(e){ errEl.textContent = t('couldNotSave') + ' (' + e.message + ')'; errEl.style.display = 'block'; }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      closeAddKg();
+    }catch(e){ errEl.textContent = t('couldNotSave') + ' (' + e.message + ')'; errEl.style.display = 'block'; }
+  });
 }
 
 function openAddEmployee(){
@@ -1226,7 +1432,8 @@ async function enterApp(){
   document.getElementById('login-screen').style.display = 'none';
   document.getElementById('app').classList.add('active');
   document.getElementById('who').textContent = session.fullName + ' · ' + session.role;
-  document.getElementById('add-employee-link').style.display = session.role === 'admin' ? 'block' : 'none';
+  document.getElementById('add-employee-link').style.display = session.role === 'admin' ? '' : 'none';   // '' = the stylesheet decides (list on computers, 2×2 grid on phones)
+  showLoginError('');
   viewingTab = session.role === 'hr' ? 'ALL' : session.tabName;
   document.getElementById('entry-panel').style.display = (session.role === 'admin') ? 'block' : 'none';
   document.getElementById('viewing-title').textContent = viewTitle();
@@ -1243,10 +1450,13 @@ async function buildSidebar(){
   const select = document.getElementById('tab-select');
   list.innerHTML = '';
   select.innerHTML = '';
+  select.disabled = false;
   if(canBrowseAll()){
     if(!employees.length){
-      const snap = await db.collection('employees').get();
-      employees = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+      try{
+        const snap = await db.collection('employees').get();
+        employees = snap.docs.map(d => Object.assign({ uid: d.id }, d.data()));
+      }catch(e){ console.error(e); }   // no connection and no copy on this device: still open the app; the list fills in on the next refresh
     }
     const allBtn = document.createElement('button');
     allBtn.className = 'tab-btn' + (viewingTab==='ALL' ? ' active' : '');
@@ -1288,6 +1498,11 @@ function addSelectOption(select, value, label){
 }
 
 function switchTab(tabName, btnEl){
+  // An edit started in one person's tab is cancelled when another tab is opened,
+  // so it can never be saved into the wrong person's account.
+  if(document.getElementById('edit-id').value) resetForm();
+  if(document.getElementById('mt5-id').value) clearMt5Form();
+  if(document.getElementById('kg-edit-id').value) closeAddKg();
   viewingTab = tabName;
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   if(btnEl) btnEl.classList.add('active');
@@ -1412,18 +1627,32 @@ function loadData(){
   if(subscribedTab === viewingTab){ applyRangeFilter(); return; }
   if(unsubscribe){ unsubscribe(); unsubscribe = null; }
   subscribedTab = viewingTab;
+  // never show the previous person's numbers under the new person's name while their records load
+  allRecords = []; currentRecords = []; syncState.recordsPending = false;
+  renderAll();
   document.getElementById('table-wrap').innerHTML = '<div class="empty">'+t('loading')+'</div>';
   document.getElementById('export-row').style.display = 'none';
 
   let q = db.collection('records');
   if(viewingTab !== 'ALL') q = q.where('tabName', '==', viewingTab);
 
-  unsubscribe = q.onSnapshot(snap => {
-    allRecords = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
-    applyRangeFilter();
+  let first = true;
+  const tab = viewingTab;
+  // includeMetadataChanges: also told when a save made on this device reaches the server, to update the ⏳ marks
+  unsubscribe = q.onSnapshot({ includeMetadataChanges: true }, snap => {
+    if(subscribedTab !== tab) return;
+    syncState.recordsPending = snap.metadata.hasPendingWrites;
+    const changed = first || snap.docChanges().length > 0;
+    first = false;
+    // 'estimate': a just-saved row gets its time right away, so it sorts at the end of its day instead of jumping
+    allRecords = snap.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' }), { _pending: d.metadata.hasPendingWrites }));
+    if(changed) applyRangeFilter();
+    else { currentRecords = allRecords.filter(inRange); renderTable(); }   // only upload status changed
+    updateSyncStatus();
   }, err => {
-    document.getElementById('table-wrap').innerHTML = '<div class="empty">'+t('couldNotReach')+'</div>';
     console.error(err);
+    if(subscribedTab === tab){ subscribedTab = null; unsubscribe = null; }   // opening the tab again retries
+    document.getElementById('table-wrap').innerHTML = '<div class="empty">'+t('couldNotReach')+'</div>';
   });
 }
 
@@ -1557,7 +1786,7 @@ function renderTable(){
     const recs = byDate[date].slice().sort((a,b)=> tsMillis(a) - tsMillis(b));
     let dayKg=0, dayTotal=0;
     recs.forEach(r=>{ dayKg += Number(r.kg)||0; dayTotal += Number(r.total)||0; });
-    html += '<h3 style="margin:20px 0 8px;font-size:15px;">'+date+
+    html += '<h3 style="margin:20px 0 8px;font-size:15px;">'+esc(date)+
       '<span style="color:var(--muted);font-weight:400;font-size:13px;"> · '+dayKg.toFixed(2)+' kg · '+fmtMoney(dayTotal)+'</span></h3>';
     html += '<table><thead><tr>'+(showEmployee?'<th>'+t('colEmployee')+'</th>':'')+'<th>'+t('colType')+'</th><th>'+t('colKg')+'</th><th>'+t('colCustomer')+'</th><th>'+t('colRate')+'</th><th>'+t('colPrice')+'</th><th>'+t('colOunce')+'</th><th>'+t('colMarket')+'</th><th>'+t('colMargin')+'</th><th>'+t('colPlKg')+'</th><th>'+t('colTotal')+'</th><th>'+t('colEnteredBy')+'</th>'+(canEdit?'<th></th>':'')+'</tr></thead><tbody>';
     recs.forEach(r=>{
@@ -1573,7 +1802,7 @@ function renderTable(){
         '<td class="num">'+Number(r.kg).toFixed(2)+'</td>';
       if(isGrant){
         html += '<td>'+esc(r.notes)+'</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>$0</td>'+
-          '<td>'+esc(r.enteredBy)+'</td>';
+          '<td>'+esc(r.enteredBy)+pendMark(r)+'</td>';
       } else {
         const em = effMargin(r), marginClass = em >= 0 ? 'margin-pos' : 'margin-neg';
         html += '<td>'+esc(r.customer)+'</td>'+
@@ -1584,12 +1813,12 @@ function renderTable(){
           '<td class="num"><span class="margin-pill '+marginClass+'">'+fmtSigned(em)+'</span></td>'+
           '<td class="num"><span class="margin-pill '+(em>=0?'margin-pos':'margin-neg')+'">'+fmtSigned(em*Number(r.kg))+'</span></td>'+
           '<td class="num">'+fmtMoney(r.total)+'</td>'+
-          '<td>'+esc(r.enteredBy)+'</td>';
+          '<td>'+esc(r.enteredBy)+pendMark(r)+'</td>';
       }
       if(canEdit){
         html += '<td class="row-actions">'+
-          '<button class="secondary" data-edit-id="'+r.id+'">'+t('edit')+'</button>'+
-          '<button class="danger" data-delete-id="'+r.id+'">'+t('delete')+'</button>'+
+          '<button class="secondary" data-edit-id="'+esc(r.id)+'">'+t('edit')+'</button>'+
+          '<button class="danger" data-delete-id="'+esc(r.id)+'">'+t('delete')+'</button>'+
         '</td>';
       }
       html += '</tr>';
@@ -1612,8 +1841,8 @@ function mt5TableHtml(){
       '<td class="num">$'+(Number(r.sellPrice)||0).toFixed(3)+'</td><td class="num">$'+(Number(r.buyPrice)||0).toFixed(3)+'</td>'+
       '<td class="num">'+(diff>=0?'+':'-')+Math.abs(diff).toFixed(3)+'</td>'+
       '<td class="num"><span class="margin-pill '+(pr>=0?'margin-pos':'margin-neg')+'">'+fmtSigned(pr)+'</span></td>'+
-      '<td>'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+'</td>'+
-      (canEdit ? '<td class="row-actions"><button class="secondary" data-edit-id="'+r.id+'">'+t('edit')+'</button><button class="danger" data-delete-id="'+r.id+'">'+t('delete')+'</button></td>' : '')+'</tr>';
+      '<td>'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+pendMark(r)+'</td>'+
+      (canEdit ? '<td class="row-actions"><button class="secondary" data-edit-id="'+esc(r.id)+'">'+t('edit')+'</button><button class="danger" data-delete-id="'+esc(r.id)+'">'+t('delete')+'</button></td>' : '')+'</tr>';
   });
   return h + '</tbody></table>';
 }
@@ -1655,22 +1884,27 @@ function updateMt5(){
   pill.textContent = fmtSigned(profit); pill.className = 'margin-pill ' + (profit >= 0 ? 'margin-pos' : 'margin-neg');
   return profit;
 }
-async function submitMt5(){
+async function submitMt5(btn){
   if(!mt5CanEnter()) return;
   const id = document.getElementById('mt5-id').value, date = document.getElementById('mt5-date').value;
   const lots = parseFloat(document.getElementById('mt5-lots').value), sellPrice = parseFloat(document.getElementById('mt5-sell').value), buyPrice = parseFloat(document.getElementById('mt5-buy').value);
-  if(!date || !lots || !sellPrice || !buyPrice){ alert(t('fillRequired')); return; }
+  if(!date || !isPos(lots) || !isPos(sellPrice) || !isPos(buyPrice)){ alert(t('fillRequired') + ' ' + t('mustBePositive')); return; }
+  const owner = id ? (editOwner.mt5 || recOwner(id)) : viewingTab;   // an edited trade stays with its own person
+  if(!isRealTab(owner)){ alert(t('couldNotSave')); return; }
   const base = { lots, sellPrice, buyPrice };
-  const data = { tabName: viewingTab, date, type: MT5, lots, sellPrice, buyPrice, ounces: mt5Oz(base), profit: mt5Profit(base), kg: 0, total: 0,
+  const data = { tabName: owner, date, type: MT5, lots, sellPrice, buyPrice, ounces: mt5Oz(base), profit: mt5Profit(base), kg: 0, total: 0,
     notes: document.getElementById('mt5-notes').value, enteredBy: session.fullName, timestamp: firebase.firestore.FieldValue.serverTimestamp() };
-  try{
-    if(id) await db.collection('records').doc(id).set(data, { merge: true });
-    else await db.collection('records').add(data);
-    resetMt5();
-  }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      resetMt5();
+    }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  });
 }
 function editMt5(r){
   if(!mt5CanEnter()) return;
+  editOwner.mt5 = r.tabName;
   document.getElementById('mt5-id').value = r.id;
   document.getElementById('mt5-date').value = r.date;
   document.getElementById('mt5-lots').value = r.lots; document.getElementById('mt5-sell').value = r.sellPrice; document.getElementById('mt5-buy').value = r.buyPrice;
@@ -1679,10 +1913,14 @@ function editMt5(r){
   setEntryMode('mt5');
   window.scrollTo({top:0, behavior:'smooth'});
 }
-function resetMt5(){
+function clearMt5Form(){
   ['mt5-id','mt5-lots','mt5-sell','mt5-buy','mt5-notes'].forEach(i => document.getElementById(i).value = '');
   document.getElementById('mt5-date').value = ymd(new Date());
   document.getElementById('mt5-cancel').style.display = 'none';
+  editOwner.mt5 = null;
+}
+function resetMt5(){
+  clearMt5Form();
   setEntryMode('mt5');
 }
 
@@ -1705,26 +1943,30 @@ function updateComputed(){
   return { ounce, market, margin, total };
 }
 
-async function submitRecord(){
+async function submitRecord(btn){
   const id = document.getElementById('edit-id').value;
   const kg = parseFloat(document.getElementById('f-kg').value);
   const rate = parseFloat(document.getElementById('f-rate').value);
   const negotiatedPrice = parseFloat(document.getElementById('f-price').value);
   const date = document.getElementById('f-date').value;
-  if(!date || !kg || !rate || !negotiatedPrice){ alert(t('fillRequired')); return; }
+  if(!date || !isPos(kg) || !isPos(rate) || !isPos(negotiatedPrice)){ alert(t('fillRequired') + ' ' + t('mustBePositive')); return; }
+  const owner = id ? (editOwner.ledger || recOwner(id)) : viewingTab;   // an edited record stays with its own person
+  if(!isRealTab(owner)){ alert(t('couldNotSave')); return; }
   const c = updateComputed();
   const data = {
-    tabName: viewingTab, date, type: document.getElementById('f-type').value, kg,
+    tabName: owner, date, type: document.getElementById('f-type').value, kg,
     customer: document.getElementById('f-customer').value, rate, negotiatedPrice,
     ounce: c.ounce, marketPrice: c.market, margin: c.margin, total: c.total,
     notes: document.getElementById('f-notes').value, enteredBy: session.fullName,
     timestamp: firebase.firestore.FieldValue.serverTimestamp()
   };
-  try{
-    if(id) await db.collection('records').doc(id).set(data, { merge: true });
-    else await db.collection('records').add(data);
-    resetForm();
-  }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      resetForm();
+    }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  });
 }
 
 function editRecord(id){
@@ -1732,14 +1974,16 @@ function editRecord(id){
   if(!r) return;
   if(isMt5(r)){ editMt5(r); return; }
   if(r.type === GRANT_SULY || r.type === GRANT_BUZAN){ editKgGrant(r); return; }
+  if(entryMode !== 'ledger') setEntryMode('ledger');   // the ledger form must be the one showing
+  editOwner.ledger = r.tabName;
   document.getElementById('edit-id').value = r.id;
   document.getElementById('f-date').value = r.date;
   document.getElementById('f-type').value = r.type;
   document.getElementById('f-kg').value = r.kg;
-  document.getElementById('f-customer').value = r.customer;
+  document.getElementById('f-customer').value = r.customer || '';
   document.getElementById('f-rate').value = r.rate;
   document.getElementById('f-price').value = r.negotiatedPrice;
-  document.getElementById('f-notes').value = r.notes;
+  document.getElementById('f-notes').value = r.notes || '';
   document.getElementById('form-title').textContent = t('editTransaction');
   document.getElementById('cancel-edit').style.display = 'inline-block';
   updateComputed();
@@ -1748,11 +1992,12 @@ function editRecord(id){
 
 async function removeRecord(id){
   if(!confirm(t('confirmDelete'))) return;
-  try{ await db.collection('records').doc(id).delete(); }
+  try{ await commitWrite(db.collection('records').doc(id).delete()); }
   catch(e){ alert(t('couldNotDelete') + ' (' + e.message + ')'); }
 }
 
 function resetForm(){
+  editOwner.ledger = null;
   document.getElementById('edit-id').value = '';
   document.getElementById('f-kg').value = '';
   document.getElementById('f-customer').value = '';
@@ -1817,24 +2062,28 @@ function renderUsers(){
       '</select></div><button data-save-user="'+esc(u.uid)+'">'+t('save')+'</button><div class="ustatus" id="ur-s-'+esc(u.uid)+'"></div></div>';
   }).join('');
 }
-async function saveUser(uid){
+async function saveUser(uid, btn){
   const nameEl = document.getElementById('ur-n-' + uid), roleEl = document.getElementById('ur-r-' + uid), st = document.getElementById('ur-s-' + uid);
   const fullName = nameEl.value.trim();
   const u = employees.find(x => x.uid === uid); if(!u) return;
   st.className = 'ustatus';
   if(!fullName){ st.textContent = t('nameRequired'); st.className = 'ustatus bad'; return; }
+  const key = s => String(s == null ? '' : s).trim().toLowerCase();
+  if(employees.some(x => x.uid !== uid && (key(x.fullName) === key(fullName) || key(x.tabName) === key(fullName)))){ st.textContent = t('nameTaken'); st.className = 'ustatus bad'; return; }   // two people with one name would be mixed up
   const role = u.role === 'admin' ? 'admin' : roleEl.value;
-  try{
-    await db.collection('employees').doc(uid).update({ fullName, role });
-    u.fullName = fullName; u.role = role;
-    if(session.uid === uid){ session.fullName = fullName; document.getElementById('who').textContent = fullName + ' · ' + session.role; }
-    st.textContent = t('savedOk'); st.className = 'ustatus ok';
-    await buildSidebar();
-    document.getElementById('viewing-title').textContent = viewTitle();
-    renderAll(); if(viewingTab === 'PRIVATE') renderPrivate();
-  }catch(e){ st.textContent = t('couldNotSave') + ' (' + (e.message || e) + ')'; st.className = 'ustatus bad'; }
+  await withBusy(btn, async () => {
+    try{
+      await commitWrite(db.collection('employees').doc(uid).update({ fullName, role }));
+      u.fullName = fullName; u.role = role;
+      if(session.uid === uid){ session.fullName = fullName; document.getElementById('who').textContent = fullName + ' · ' + session.role; }
+      st.textContent = t('savedOk'); st.className = 'ustatus ok';
+      await buildSidebar();
+      document.getElementById('viewing-title').textContent = viewTitle();
+      renderAll(); if(viewingTab === 'PRIVATE') renderPrivate();
+    }catch(e){ st.textContent = t('couldNotSave') + ' (' + (e.message || e) + ')'; st.className = 'ustatus bad'; }
+  });
 }
-document.getElementById('users-list').addEventListener('click', e => { const id = e.target.getAttribute('data-save-user'); if(id) saveUser(id); });
+document.getElementById('users-list').addEventListener('click', e => { const id = e.target.getAttribute('data-save-user'); if(id) saveUser(id, e.target); });
 
 /* ====================================================================
    PAGES: CALCULATOR + LIVE CHART  (full-screen pages opened from the icons in the menu)
@@ -2039,7 +2288,7 @@ function renderCalcHist(){
   el.innerHTML = calcList.slice().reverse().map(c =>
     '<div class="hist-item"><div><div class="meta num"><span class="badge">'+t(c.kind === 'trade' ? 'kindTrade' : 'kindBasic')+'</span>'+esc(c.at)+'</div>'+
     '<div class="expr num" dir="auto">'+esc(c.expr)+'</div><div class="res num" dir="auto">'+esc(c.result)+'</div>'+(c.note ? '<div class="meta">'+esc(c.note)+'</div>' : '')+'</div>'+
-    '<button class="danger" data-del-calc="'+c.id+'">✕</button></div>').join('');
+    '<button class="danger" data-del-calc="'+esc(c.id)+'">✕</button></div>').join('');
 }
 document.getElementById('calc-hist').addEventListener('click', e => { const id = e.target.getAttribute('data-del-calc'); if(id) delCalc(id); });
 function exportCalcPdf(){
@@ -2078,10 +2327,10 @@ function renderCalcTx(){
     '<th>'+t('colType')+'</th><th>'+t('colKg')+'</th><th>'+t('colCustomer')+'</th><th>'+t('colRate')+'</th><th>'+t('colPrice')+'</th><th>'+t('colMargin')+'</th><th>'+t('colTotal')+'</th><th></th></tr></thead><tbody>';
   rows.forEach(r => {
     const em = effMargin(r);
-    h += '<tr><td><input type="checkbox" style="width:auto;margin:0;" data-ctx-sel="'+r.id+'" '+(calcSel.has(r.id)?'checked':'')+'></td><td class="num">'+esc(r.date)+'</td>'+(showEmp?'<td>'+esc(nameOf(r.tabName))+'</td>':'')+
+    h += '<tr><td><input type="checkbox" style="width:auto;margin:0;" data-ctx-sel="'+esc(r.id)+'" '+(calcSel.has(r.id)?'checked':'')+'></td><td class="num">'+esc(r.date)+'</td>'+(showEmp?'<td>'+esc(nameOf(r.tabName))+'</td>':'')+
       '<td>'+(r.type===WAY1?t('way1'):t('way2'))+'</td><td class="num">'+Number(r.kg).toFixed(2)+'</td><td>'+esc(r.customer)+'</td><td class="num">'+cleanRate(r.rate)+'</td>'+
       '<td class="num">'+fmtMoney(r.negotiatedPrice)+'</td><td class="num"><span class="margin-pill '+(em>=0?'margin-pos':'margin-neg')+'">'+fmtSigned(em)+'</span></td>'+
-      '<td class="num">'+fmtMoney(r.total)+'</td><td><button class="secondary" style="padding:5px 12px;font-size:12px;" data-ctx-use="'+r.id+'">'+t('useBtn')+'</button></td></tr>';
+      '<td class="num">'+fmtMoney(r.total)+'</td><td><button class="secondary" style="padding:5px 12px;font-size:12px;" data-ctx-use="'+esc(r.id)+'">'+t('useBtn')+'</button></td></tr>';
   });
   wrap.innerHTML = h + '</tbody></table>' + (all.length > 200 ? '<div class="hint" style="margin-top:8px;">'+t('first200')+'</div>' : '');
 }
@@ -2109,15 +2358,17 @@ function loadTv(sym){
   document.getElementById('tv-open').href = 'https://www.tradingview.com/chart/?symbol=' + encodeURIComponent(sym);
   const box = document.getElementById('tv-box');
   box.innerHTML = '';
-  const wrap = document.createElement('div'); wrap.className = 'tradingview-widget-container'; wrap.style.cssText = 'height:100%;width:100%;';
-  const inner = document.createElement('div'); inner.className = 'tradingview-widget-container__widget'; inner.style.cssText = 'height:100%;width:100%;';
-  wrap.appendChild(inner);
-  const sc = document.createElement('script');
-  sc.src = 'https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js'; sc.async = true;
-  sc.text = JSON.stringify({ autosize: true, symbol: sym, interval: '60', timezone: 'Asia/Baghdad', theme: currentTheme() === 'light' ? 'light' : 'dark', style: '1',
-    locale: LANG === 'ckb' ? 'ar_AE' : 'en', allow_symbol_change: true, hide_side_toolbar: window.innerWidth < 880, withdateranges: true,
-    save_image: false, calendar: false, support_host: 'https://www.tradingview.com' });
-  wrap.appendChild(sc); box.appendChild(wrap);
+  // The chart is loaded as a separate, isolated frame (the same one TradingView's embed script would create),
+  // so TradingView's code never runs inside this page and can never reach the login session or the ledger data.
+  const cfg = { autosize: true, symbol: sym, interval: '60', timezone: 'Asia/Baghdad', theme: currentTheme() === 'light' ? 'light' : 'dark', style: '1',
+    allow_symbol_change: true, hide_side_toolbar: window.innerWidth < 880, withdateranges: true,
+    save_image: false, calendar: false, support_host: 'https://www.tradingview.com', width: '100%', height: '100%',
+    utm_source: location.hostname, utm_medium: 'widget', utm_campaign: 'advanced-chart', 'page-uri': location.host + location.pathname };
+  const fr = document.createElement('iframe');
+  fr.title = 'TradingView'; fr.setAttribute('frameborder', '0'); fr.setAttribute('scrolling', 'no'); fr.setAttribute('allowtransparency', 'true');
+  fr.style.cssText = 'display:block;width:100%;height:100%;border:0;';
+  fr.src = 'https://www.tradingview-widget.com/embed-widget/advanced-chart/?locale=' + (LANG === 'ckb' ? 'ar_AE' : 'en') + '#' + encodeURIComponent(JSON.stringify(cfg));
+  box.appendChild(fr);
 }
 function onOpenChart(){ loadTv(tvSymbol || 'TVC:SILVER'); }
 
@@ -2360,13 +2611,17 @@ function recRow(r){
   };
 }
 async function fetchAllData(){
-  const [e, r, p] = await Promise.all([db.collection('employees').get(), db.collection('records').get(), db.collection('private').get()]);
+  // source 'server': a backup must be complete, so it is never built from this device's offline copy (no internet = clear failure)
+  const S = { source: 'server' };
+  const [e, r, p] = await Promise.all([db.collection('employees').get(S), db.collection('records').get(S), db.collection('private').get(S)]);
   const get = snap => snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
   return { employees: get(e), records: get(r), priv: get(p) };
 }
 async function runBackup(silent){
   if(!session || session.role !== 'admin') return false;
   const btn = document.getElementById('backup-btn');
+  if(btn && btn.disabled) return false;   // a backup is already running
+  if(typeof XLSX === 'undefined'){ alert(t('libFail')); return false; }
   if(btn){ btn.disabled = true; btn.textContent = t('backupWorking'); }
   try{
     const D = await fetchAllData();
@@ -2419,7 +2674,7 @@ async function openReset(){
   cancelResetConfirm();
   document.getElementById('reset-list').innerHTML = '<div class="empty">'+t('loading')+'</div>';
   try{
-    const [e, r] = await Promise.all([db.collection('employees').get(), db.collection('records').get()]);
+    const [e, r] = await Promise.all([db.collection('employees').get({ source: 'server' }), db.collection('records').get({ source: 'server' })]);
     employees = e.docs.map(d => Object.assign({ uid: d.id }, d.data()));
     const counts = {}; r.docs.forEach(d => { const k = d.data().tabName; counts[k] = (counts[k]||0) + 1; });
     const tabs = Array.from(new Set(employees.map(x => x.tabName).concat(Object.keys(counts)).filter(Boolean)));
@@ -2451,7 +2706,7 @@ async function doReset(){
     }
     let deleted = 0;
     for(;;){
-      const snap = await db.collection('records').where('tabName','==',tab).limit(400).get();
+      const snap = await db.collection('records').where('tabName','==',tab).limit(400).get({ source: 'server' });   // only real server data, never the device copy
       if(snap.empty) break;
       const b = db.batch(); snap.docs.forEach(d => b.delete(d.ref)); await b.commit(); deleted += snap.size;
     }
@@ -2464,6 +2719,7 @@ async function doReset(){
 function exportXlsx(){
   const rows = exportRows();
   if(!rows.length) return;
+  if(typeof XLSX === 'undefined'){ alert(t('libFail')); return; }
   const wb = XLSX.utils.book_new();
   wb.Workbook = { Views: [{ RTL: LANG === 'ckb' }] };                          // right-to-left sheet for Kurdish
   XLSX.utils.book_append_sheet(wb, sheetFromRows(rows), safeSheetName(viewingTab === 'ALL' ? t('allEmployees') : nameOf(viewingTab)));
@@ -2527,7 +2783,9 @@ function pdfPage(cols, rowsHtml, pageNo, pageCount, extraClass, titleHtml, width
 
 // sections: [{ titleHtml, rows:[{col:value}], widths? }] — one table per section, pages numbered across the whole file
 async function generatePdf(btnSel, sections, fileName){
+  if(typeof html2canvas === 'undefined' || !window.jspdf){ alert(t('libFail')); return; }
   const btns = Array.from(document.querySelectorAll(btnSel));
+  if(btns.some(b => b.disabled)) return;   // a PDF is already being made
   const labels = btns.map(b => b.textContent);
   btns.forEach(b => { b.disabled = true; b.textContent = '…'; });
   const stage = [];
@@ -2614,12 +2872,14 @@ function loadPrivate(){
   if(!document.getElementById('pvn-date').value) resetPvNote();
   if(!document.getElementById('pvs-date').value) resetPvSwap();
   if(!document.getElementById('pvb-date').value) resetPvBuzan();
-  privateUnsub = db.collection('private').onSnapshot(snap => {
-    privateRecords = snap.docs.map(d => Object.assign({ id: d.id }, d.data()));
+  privateUnsub = db.collection('private').onSnapshot({ includeMetadataChanges: true }, snap => {
+    syncState.privatePending = snap.metadata.hasPendingWrites;
+    privateRecords = snap.docs.map(d => Object.assign({ id: d.id }, d.data({ serverTimestamps: 'estimate' }), { _pending: d.metadata.hasPendingWrites }));
     applyPrivateFilter();
+    updateSyncStatus();
   }, err => {
     console.error(err);
-    privateUnsub = null;
+    privateUnsub = null; syncState.privatePending = false;
     const msg = '<div class="empty">'+t('pvLoadError')+'</div>';
     document.getElementById('pvn-table').innerHTML = msg; document.getElementById('pvs-table').innerHTML = msg;
   });
@@ -2646,7 +2906,7 @@ function sumCell(label, valueHtml){ return '<div>'+label+'<span class="num">'+va
 function pvActions(r){
   const canEditThis = session && (session.role === 'admin' || (session.role === 'hr' && r.kind === 'buzan'));
   if(!canEditThis) return '';
-  return '<td class="row-actions"><button class="secondary" data-pv-edit="'+r.id+'">'+t('edit')+'</button><button class="danger" data-pv-del="'+r.id+'">'+t('delete')+'</button></td>';
+  return '<td class="row-actions"><button class="secondary" data-pv-edit="'+esc(r.id)+'">'+t('edit')+'</button><button class="danger" data-pv-del="'+esc(r.id)+'">'+t('delete')+'</button></td>';
 }
 
 function renderPrivate(){
@@ -2672,7 +2932,7 @@ function renderPrivate(){
       const out = r.direction === 'out';
       h += '<tr><td class="num">'+esc(r.date)+'</td><td>'+metalName(r.metal)+'</td>'+
         '<td><span class="margin-pill '+(out?'margin-neg':'margin-pos')+'">'+t(out?'dirOut':'dirIn')+'</span></td>'+
-        '<td class="num">'+fmtKg(r.kg)+'</td><td style="white-space:normal;min-width:140px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+'</td>'+pvActions(r)+'</tr>';
+        '<td class="num">'+fmtKg(r.kg)+'</td><td style="white-space:normal;min-width:140px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+pendMark(r)+'</td>'+pvActions(r)+'</tr>';
     });
     document.getElementById('pvn-table').innerHTML = h + '</tbody></table>';
   }
@@ -2698,7 +2958,7 @@ function renderPrivate(){
       h += '<tr><td class="num">'+esc(r.date)+'</td><td>'+t(meta.key)+'</td>'+
         '<td class="num"><span class="margin-pill margin-neg">-'+r3(r.gaveKg).toFixed(3)+' kg</span> '+metalName(meta.gave)+'</td>'+
         '<td class="num"><span class="margin-pill margin-pos">+'+r3(r.gotKg).toFixed(3)+' kg</span> '+metalName(meta.got)+'</td>'+
-        '<td class="num">'+rate.toFixed(4)+'</td><td>'+esc(r.party)+'</td><td style="white-space:normal;min-width:120px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+'</td>'+pvActions(r)+'</tr>';
+        '<td class="num">'+rate.toFixed(4)+'</td><td>'+esc(r.party)+'</td><td style="white-space:normal;min-width:120px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+pendMark(r)+'</td>'+pvActions(r)+'</tr>';
     });
     document.getElementById('pvs-table').innerHTML = h + '</tbody></table>';
   }
@@ -2737,7 +2997,7 @@ function renderPvBuzan(buz){
       '<td class="num">'+cleanRate(r.rate)+'</td><td class="num">'+fmtMoney(price)+'</td><td class="num">'+fmtMoney(c.market)+'</td>'+
       '<td class="num"><span class="margin-pill '+(c.margin>=0?'margin-pos':'margin-neg')+'">'+fmtSigned(c.margin)+'</span></td>'+
       '<td class="num"><span class="margin-pill '+(c.margin>=0?'margin-pos':'margin-neg')+'">'+fmtSigned(c.margin*kg)+'</span></td><td class="num">'+fmtMoney(price*kg)+'</td>'+
-      '<td style="white-space:normal;min-width:110px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+'</td>'+pvActions(r)+'</tr>';
+      '<td style="white-space:normal;min-width:110px;">'+esc(r.notes)+'</td><td>'+esc(r.enteredBy)+pendMark(r)+'</td>'+pvActions(r)+'</tr>';
   });
   wrap.innerHTML = h + '</tbody></table>';
 }
@@ -2756,17 +3016,20 @@ function resetPvBuzan(){
   document.getElementById('pvb-date').value = ymd(new Date()); document.getElementById('pvb-side').value = 'buy';
   document.getElementById('pvb-cancel').style.display = 'none'; updatePvBuzan();
 }
-async function submitPvBuzan(){
+async function submitPvBuzan(btn){
   const id = document.getElementById('pvb-id').value, date = document.getElementById('pvb-date').value, side = document.getElementById('pvb-side').value;
   const kg = parseFloat(document.getElementById('pvb-kg').value), rate = parseFloat(document.getElementById('pvb-rate').value), price = parseFloat(document.getElementById('pvb-price').value);
-  if(!date || !(kg > 0) || !(rate > 0)){ alert(t('pvFillBuzan')); return; }
-  const c = buzanCalc(side, rate, price > 0 ? price : 0);
+  if(!date || !isPos(kg) || !isPos(rate)){ alert(t('pvFillBuzan')); return; }
+  const c = buzanCalc(side, rate, isPos(price) ? price : 0);
   const data = { kind:'buzan', date, side, kg, rate, price: c.price, party: document.getElementById('pvb-party').value, notes: document.getElementById('pvb-notes').value,
     ounce: kg / OUNCE_DIVISOR, marketPrice: c.market, margin: c.margin, total: c.price * kg, enteredBy: session.fullName, timestamp: firebase.firestore.FieldValue.serverTimestamp() };
-  try{
-    if(id) await db.collection('private').doc(id).set(data, { merge: true }); else await db.collection('private').add(data);
-    resetPvBuzan();
-  }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('private').doc(id) : db.collection('private').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      resetPvBuzan();
+    }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  });
 }
 
 /* ---- note form ---- */
@@ -2779,17 +3042,20 @@ function resetPvNote(){
   document.getElementById('pvn-notes').value = '';
   document.getElementById('pvn-cancel').style.display = 'none';
 }
-async function submitPvNote(){
+async function submitPvNote(btn){
   const id = document.getElementById('pvn-id').value;
   const date = document.getElementById('pvn-date').value;
   const kg = parseFloat(document.getElementById('pvn-kg').value);
-  if(!date || !(kg > 0)){ alert(t('pvFillNote')); return; }
+  if(!date || !isPos(kg)){ alert(t('pvFillNote')); return; }
   const data = { kind:'note', date, metal: document.getElementById('pvn-metal').value, direction: document.getElementById('pvn-dir').value,
     kg, notes: document.getElementById('pvn-notes').value, enteredBy: session.fullName, timestamp: firebase.firestore.FieldValue.serverTimestamp() };
-  try{
-    if(id) await db.collection('private').doc(id).set(data, { merge: true }); else await db.collection('private').add(data);
-    resetPvNote();
-  }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('private').doc(id) : db.collection('private').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      resetPvNote();
+    }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  });
 }
 
 /* ---- exchange form ---- */
@@ -2809,20 +3075,23 @@ function resetPvSwap(){
   document.getElementById('pvs-cancel').style.display = 'none';
   updatePvSwap();
 }
-async function submitPvSwap(){
+async function submitPvSwap(btn){
   const id = document.getElementById('pvs-id').value;
   const date = document.getElementById('pvs-date').value;
   const swapType = document.getElementById('pvs-type').value;
   const gaveKg = parseFloat(document.getElementById('pvs-gave').value), gotKg = parseFloat(document.getElementById('pvs-got').value);
-  if(!date || !(gaveKg > 0) || !(gotKg > 0)){ alert(t('pvFillSwap')); return; }
+  if(!date || !isPos(gaveKg) || !isPos(gotKg)){ alert(t('pvFillSwap')); return; }
   const meta = SWAP_META[swapType];
   const data = { kind:'swap', date, swapType, gaveMetal: meta.gave, gotMetal: meta.got, gaveKg, gotKg,
     party: document.getElementById('pvs-party').value, notes: document.getElementById('pvs-notes').value,
     enteredBy: session.fullName, timestamp: firebase.firestore.FieldValue.serverTimestamp() };
-  try{
-    if(id) await db.collection('private').doc(id).set(data, { merge: true }); else await db.collection('private').add(data);
-    resetPvSwap();
-  }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  await withBusy(btn, async () => {
+    try{
+      const ref = id ? db.collection('private').doc(id) : db.collection('private').doc();
+      await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
+      resetPvSwap();
+    }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
+  });
 }
 
 function editPv(id){
@@ -2853,7 +3122,7 @@ function editPv(id){
 }
 async function removePv(id){
   if(!confirm(t('confirmDelete'))) return;
-  try{ await db.collection('private').doc(id).delete(); }
+  try{ await commitWrite(db.collection('private').doc(id).delete()); }
   catch(e){ alert(t('couldNotDelete') + ' (' + e.message + ')'); }
 }
 
@@ -2884,6 +3153,7 @@ function privateName(){ return 'Private_desk_' + ymd(new Date()); }
 function exportPrivateXlsx(){
   const n = pvNoteRows(), sw = pvSwapRows(), bz = pvBuzanRows();
   if(!n.length && !sw.length && !bz.length) return;
+  if(typeof XLSX === 'undefined'){ alert(t('libFail')); return; }
   const wb = XLSX.utils.book_new();
   wb.Workbook = { Views: [{ RTL: LANG === 'ckb' }] };
   if(n.length) XLSX.utils.book_append_sheet(wb, sheetFromRows(n), safeSheetName(t('pvNotesTitle')));
@@ -2919,16 +3189,38 @@ window.addEventListener('resize', () => { clearTimeout(window.__rz); window.__rz
 applyStaticTranslations();
 buildThemeSwitches();
 checkFirstRunSetup();
-auth.onAuthStateChanged(user => {
-  if(user && !session){
-    db.collection('employees').doc(user.uid).get().then(doc=>{
-      if(doc.exists){
-        const d = doc.data();
-        session = { uid: user.uid, fullName: d.fullName, role: d.role, tabName: d.tabName };
-        enterApp();
-      }
-    });
+updateSyncStatus();
+['lu', 'lp'].forEach(id => document.getElementById(id).addEventListener('keydown', e => { if(e.key === 'Enter'){ e.preventDefault(); doLogin(document.getElementById('login-btn')); } }));
+
+/* Sign-in watcher: opens the app for a remembered login, retries when the connection comes back,
+   and closes the app if the account is signed out elsewhere or removed. */
+let bootRetry = null;
+function endBoot(){ document.body.classList.remove('booting'); }
+function retrySession(){
+  clearTimeout(bootRetry);
+  const u = auth.currentUser;
+  if(!u || session) return;
+  startSession(u).then(ok => { if(ok) showLoginError(''); else auth.signOut(); })
+    .catch(() => { bootRetry = setTimeout(retrySession, 15000); });
+}
+window.addEventListener('online', () => { if(auth.currentUser && !session) retrySession(); });
+setTimeout(endBoot, 6000);   // whatever happens, never leave the sign-in screen hidden
+auth.onAuthStateChanged(async user => {
+  clearTimeout(bootRetry);
+  if(creatingAdmin){ endBoot(); return; }   // createFirstAdmin opens the app itself
+  if(!user){
+    endBoot();
+    if(session && !signingOut) await leaveApp();   // signed out in another tab, or the account was disabled
+    return;
   }
+  if(session && session.uid === user.uid){ endBoot(); return; }
+  try{
+    const ok = await startSession(user);
+    if(!ok) await auth.signOut();   // a login with no account in the ledger
+  }catch(e){
+    console.error(e);
+    if(!session){ showLoginError(loginErrorText(e)); bootRetry = setTimeout(retrySession, 8000); }
+  }finally{ endBoot(); }
 });
 </script>
 </body>
