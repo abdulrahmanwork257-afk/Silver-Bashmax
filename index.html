@@ -380,6 +380,9 @@
     .sync-status{margin:-6px 0 10px;font-size:11px;}
     .tv-box{height:calc(100dvh - 128px);}
   }
+  /* which transactions are shown and downloaded */
+  #tx-type-row{align-items:center;margin-bottom:14px;}
+  .tx-type-label{font-size:12px;font-weight:600;color:var(--muted);}
   /* silver-amount note next to the balance title (admin writes it, the employee only reads it; never counted) */
   .bal-head{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-bottom:16px;}
   .panel .bal-head h3{margin:0;}
@@ -577,6 +580,12 @@
 
     <div class="panel glass" id="tx-panel">
       <h3 data-i18n="transactions">Transactions</h3>
+      <div class="range-row mode-row" id="tx-type-row" role="group">
+        <span class="tx-type-label" data-i18n="txTypeLabel">Show and download:</span>
+        <button class="chip active" aria-pressed="true" data-txtype="both" onclick="setTxType('both')" data-i18n="txBoth">Both</button>
+        <button class="chip" aria-pressed="false" data-txtype="way2" onclick="setTxType('way2')" data-i18n="way2">Buy Suly / Sell Buzan</button>
+        <button class="chip" aria-pressed="false" data-txtype="way1" onclick="setTxType('way1')" data-i18n="way1">Sell Suly / Buy Buzan</button>
+      </div>
       <div class="export-row" id="export-row" style="display:none;">
         <button class="secondary" onclick="exportXlsx()" data-i18n="downloadXlsx">⬇ Download XLSX</button>
         <button class="secondary" onclick="exportPdf()" data-i18n="downloadPdf">⬇ Download PDF</button>
@@ -1048,6 +1057,7 @@ const I18N = {
     themeLight: 'Light', themeDark: 'Dark', themeRed: 'Dark red',
     manageUsers: 'Manage users', usersHint: "Change a person's display name or role. Their records stay linked to the account, so renaming is safe. A role change applies the next time that person signs in.",
     roleAdmin: 'Admin', close: 'Close', savedOk: 'Saved', nameRequired: 'Enter a name.', silverNoteLabel: 'Silver you can deal with',
+    txTypeLabel: 'Show and download:', txBoth: 'Both', noTxOfType: 'No transactions of this type in this range.',
     pvBuzanTitle: 'Buzan only: buy / sell', pvBuzanHint: 'Buy from or sell directly to Buzan only (not through Suly). Kept apart from the Suly accounts. Admin and HR can enter and edit.',
     sideBuy: 'Buy from Buzan', sideSell: 'Sell to Buzan', avgBuyPrice: 'Avg buy price', avgSellPrice: 'Avg sell price', pvLeftBuzan: 'Balance (KG)',
     pvFillBuzan: 'Fill in date, KG and rate.', priceOpt: 'Negotiated price (per KG) — optional',
@@ -1136,6 +1146,7 @@ const I18N = {
     themeLight: 'ڕووناک', themeDark: 'تاریک', themeRed: 'سووری تۆخ',
     manageUsers: 'بەڕێوەبردنی بەکارهێنەران', usersHint: 'ناوی پیشاندراو یان ڕۆڵی کەسێک بگۆڕە. تۆمارەکانیان بە هەژمارەکەیانەوە بەستراون، بۆیە گۆڕینی ناو بێ مەترسییە. گۆڕینی ڕۆڵ لە جاری داهاتووی چوونەژوورەوەی ئەو کەسەدا کار دەکات.',
     roleAdmin: 'بەڕێوەبەر', close: 'داخستن', savedOk: 'پاشەکەوت کرا', nameRequired: 'ناوێک بنووسە.', silverNoteLabel: 'بڕی زیو بۆ مامەڵەکردن',
+    txTypeLabel: 'پیشاندان و داگرتن:', txBoth: 'هەردووکیان', noTxOfType: 'هیچ مامەڵەیەکی لەم جۆرە لەم ماوەیەدا نییە.',
     pvBuzanTitle: 'بوزان تەنها: کڕین / فرۆشتن', pvBuzanHint: 'کڕین لە بوزان یان فرۆشتن بە بوزان بەتەنها (نەک لە ڕێگەی سلێمانییەوە). لە هەژمارەکانی سلێمانی جیایە. بەڕێوەبەر و سەرچاوە مرۆییەکان دەتوانن تۆمار بکەن و دەستکاری بکەن.',
     sideBuy: 'کڕین لە بوزان', sideSell: 'فرۆشتن بە بوزان', avgBuyPrice: 'تێکڕای نرخی کڕین', avgSellPrice: 'تێکڕای نرخی فرۆشتن', pvLeftBuzan: 'ماوە (کیلۆ)',
     pvFillBuzan: 'بەروار، کیلۆ و نرخ پڕبکەرەوە.', priceOpt: 'نرخی ڕێککەوتوو (بۆ هەر کیلۆیەک) — ئارەزوومەندانە',
@@ -1298,6 +1309,7 @@ async function leaveApp(){
   calcSel = new Set(); calcList = [];
   subscribedTab = null; allRecords = []; currentRecords = []; privateRecords = []; privateCurrent = []; employees = [];
   session = null;
+  setTxType('both');
   try{ resetForm(); clearMt5Form(); closeAddKg(); }catch(_){}
   document.getElementById('lp').value = '';
   if(persistenceOn){
@@ -1433,6 +1445,7 @@ async function submitKgGrant(btn){
       const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
       await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
       closeAddKg();
+      showSavedType(data.type);
     }catch(e){ errEl.textContent = t('couldNotSave') + ' (' + e.message + ')'; errEl.style.display = 'block'; }
   });
 }
@@ -1758,8 +1771,34 @@ function renderAll(){
   renderWayCards();
   renderBalance();
   renderCharts();
-  document.getElementById('export-row').style.display = currentRecords.length ? 'flex' : 'none';
+  renderTxList();
+}
+
+/* ====== TRANSACTION TYPE CHOICE ======
+   Which transactions the list shows and the Excel / PDF files contain: both (everything, as always), only
+   "Buy Suly / Sell Buzan" or only "Sell Suly / Buy Buzan". It is only a view: nothing is written, and the cards,
+   balance, charts and the full backup keep using every record. */
+let txType = 'both';
+function txShown(){
+  if(txType === 'both') return currentRecords;
+  const way = txType === 'way2' ? WAY2 : WAY1;
+  return currentRecords.filter(r => r.type === way);
+}
+function renderTxList(){
+  document.getElementById('export-row').style.display = txShown().length ? 'flex' : 'none';
   renderTable();
+}
+function setTxType(v){
+  txType = (v === 'way1' || v === 'way2') ? v : 'both';
+  document.querySelectorAll('#tx-type-row .chip').forEach(b => {
+    const on = b.getAttribute('data-txtype') === txType;
+    b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  if(session) renderTxList();
+}
+// A record that was just saved must never be hidden by the choice (it would look unsaved and could be entered twice).
+function showSavedType(type){
+  if(txType !== 'both' && type !== (txType === 'way2' ? WAY2 : WAY1)) setTxType('both');
 }
 
 function computeTotals(){
@@ -1865,11 +1904,12 @@ function tsMillis(r){
 
 function renderTable(){
   const wrap = document.getElementById('table-wrap');
-  if(!currentRecords.length){ wrap.innerHTML = '<div class="empty">'+t('noTransactions')+'</div>'; return; }
+  const list = txShown();
+  if(!list.length){ wrap.innerHTML = '<div class="empty">'+t(currentRecords.length ? 'noTxOfType' : 'noTransactions')+'</div>'; return; }
   const canEdit = session.role === 'admin' && viewingTab !== 'ALL';
   const showEmployee = viewingTab === 'ALL';
   const byDate = {};
-  currentRecords.filter(r => !isMt5(r)).forEach(r=>{ const d = r.date; if(!byDate[d]) byDate[d]=[]; byDate[d].push(r); });
+  list.filter(r => !isMt5(r)).forEach(r=>{ const d = r.date; if(!byDate[d]) byDate[d]=[]; byDate[d].push(r); });
   const dates = Object.keys(byDate).sort().reverse();
 
   let html = '';
@@ -1920,7 +1960,7 @@ function renderTable(){
   wrap.innerHTML = html + mt5TableHtml();
 }
 function mt5TableHtml(){
-  const rows = currentRecords.filter(isMt5).sort((a,b)=> a.date === b.date ? tsMillis(b) - tsMillis(a) : (a.date < b.date ? 1 : -1));
+  const rows = txShown().filter(isMt5).sort((a,b)=> a.date === b.date ? tsMillis(b) - tsMillis(a) : (a.date < b.date ? 1 : -1));
   if(!rows.length) return '';
   const showEmp = viewingTab === 'ALL', canEdit = mt5CanEnter();
   let tot = 0, lots = 0; rows.forEach(r => { tot += mt5Profit(r); lots += Number(r.lots)||0; });
@@ -1991,6 +2031,7 @@ async function submitMt5(btn){
       const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
       await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
       resetMt5();
+      showSavedType(data.type);
     }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
   });
 }
@@ -2057,6 +2098,7 @@ async function submitRecord(btn){
       const ref = id ? db.collection('records').doc(id) : db.collection('records').doc();
       await commitWrite(id ? ref.set(data, { merge: true }) : ref.set(data));
       resetForm();
+      showSavedType(data.type);
     }catch(e){ alert(t('couldNotSave') + ' (' + e.message + ')'); }
   });
 }
@@ -2642,7 +2684,7 @@ function mt5ExportRow(r, showEmp){
 }
 function exportRows(){
   const showEmp = viewingTab === 'ALL';
-  return currentRecords.slice().sort((a,b)=> a.date < b.date ? 1 : -1).map(r => {
+  return txShown().slice().sort((a,b)=> a.date < b.date ? 1 : -1).map(r => {
     if(isMt5(r)) return mt5ExportRow(r, showEmp);
     const isGrant = r.type === GRANT_SULY || r.type === GRANT_BUZAN;
     const typeLabel = r.type === WAY1 ? t('way1') : r.type === WAY2 ? t('way2') : r.type === GRANT_SULY ? '+'+t('grantSuly') : '+'+t('grantBuzan');
@@ -2662,7 +2704,8 @@ function exportRows(){
     return row;
   });
 }
-function exportName(){ return (viewingTab === 'ALL' ? 'All_employees' : nameOf(viewingTab)) + '_' + ymd(new Date()); }
+// a file with only one type says so in its name and title, so it can't be mistaken for the full list
+function exportName(){ return (viewingTab === 'ALL' ? 'All_employees' : nameOf(viewingTab)) + (txType === 'way2' ? '_Buy-Suly_Sell-Buzan' : txType === 'way1' ? '_Sell-Suly_Buy-Buzan' : '') + '_' + ymd(new Date()); }
 function exportTitle(){ return (viewingTab === 'ALL' ? t('allEmployees') : viewingTab) + ' — ' + t('transactions'); }
 
 function sheetFromRows(rows){
@@ -2934,7 +2977,7 @@ function exportPdf(){
   const rows = exportRows();
   if(!rows.length) return;
   const nameHtml = viewingTab === 'ALL' ? esc(t('allEmployees')) : '<bdi>' + esc(nameOf(viewingTab)) + '</bdi>';
-  return generatePdf('#export-row button', [{ titleHtml: nameHtml + ' — ' + esc(t('transactions')), rows }], exportName());
+  return generatePdf('#export-row button', [{ titleHtml: nameHtml + ' — ' + esc(t('transactions')) + (txType === 'both' ? '' : ' — ' + esc(t(txType))), rows }], exportName());
 }
 
 /* ====================================================================
